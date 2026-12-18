@@ -58,6 +58,20 @@ namespace MINIrpncalc
                 doLista[0] = do1;
             }
         }
+        /// <summary>
+        /// Remove o valor da posição indicada (0 = primeiro da pilha) e
+        /// puxa os valores de cima uma posição para baixo.
+        /// </summary>
+        public bool Remove(int posicao)
+        {
+            if (posicao < 0 || posicao >= (int)uiTam)
+                return false;
+            for (int i = posicao; i < doLista.Length - 1; i++)
+                doLista[i] = doLista[i + 1];
+            Array.Resize(ref doLista, doLista.Length - 1);
+            uiTam--;
+            return true;
+        }
         public bool LiVazia()
         {
             return uiTam == 0;

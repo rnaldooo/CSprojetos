@@ -68,18 +68,57 @@ namespace MINIrpncalc
             this.Hide();
         }
 
-        private void btsen_MouseClick(object sender, MouseEventArgs e)
-        {
-            la0.Text = (double.Parse(la0.Text)*10.0).ToString();
-            foMINI1.stPass1 = la0.Text;
-        }
-
         #endregion
         /// <summary>
         /// Funções
         /// </summary>
         #region funções
+        // RPN: x = último número da pilha (topo), y = penúltimo.
+        // Funções de um número usam o número digitado ou, se não houver, o topo da pilha.
 
+        private bool emGraus = true; // ângulos em graus (DEG) ou radianos (RAD)
+
+        private double ParaRadianos(double a) { return emGraus ? a * Math.PI / 180.0 : a; }
+        private double DeRadianos(double a) { return emGraus ? a * 180.0 / Math.PI : a; }
+        private static double Limpa(double v) { return Math.Abs(v) < 1e-15 ? 0.0 : v; } // sen(180°) dá 0, não 1,2E-16
+
+        // trigonométricas
+        private void btSen_Click(object sender, EventArgs e) { foMINI1.Unaria(x => Limpa(Math.Sin(ParaRadianos(x)))); }
+        private void btCos_Click(object sender, EventArgs e) { foMINI1.Unaria(x => Limpa(Math.Cos(ParaRadianos(x)))); }
+        private void btTan_Click(object sender, EventArgs e) { foMINI1.Unaria(x => Limpa(Math.Tan(ParaRadianos(x)))); }
+        private void btAsen_Click(object sender, EventArgs e) { foMINI1.Unaria(x => DeRadianos(Math.Asin(x))); }
+        private void btAcos_Click(object sender, EventArgs e) { foMINI1.Unaria(x => DeRadianos(Math.Acos(x))); }
+        private void btAtan_Click(object sender, EventArgs e) { foMINI1.Unaria(x => DeRadianos(Math.Atan(x))); }
+        private void btGrausRad_Click(object sender, EventArgs e)
+        {
+            emGraus = !emGraus;
+            ((Button)sender).Text = emGraus ? "DEG" : "RAD";
+        }
+
+        // básicas
+        private void btTrocaSinal_Click(object sender, EventArgs e) { foMINI1.TrocaSinal(); }
+        private void btSoma_Click(object sender, EventArgs e) { foMINI1.Binaria((y, x) => y + x); }
+        private void btSubtrai_Click(object sender, EventArgs e) { foMINI1.Binaria((y, x) => y - x); }
+        private void btMultiplica_Click(object sender, EventArgs e) { foMINI1.Binaria((y, x) => y * x); }
+        private void btDivide_Click(object sender, EventArgs e) { foMINI1.Binaria((y, x) => y / x); }
+        private void btInverso_Click(object sender, EventArgs e) { foMINI1.Unaria(x => 1.0 / x); }
+
+        // potências e raiz
+        private void btQuadrado_Click(object sender, EventArgs e) { foMINI1.Unaria(x => x * x); }
+        private void btPotencia_Click(object sender, EventArgs e) { foMINI1.Binaria((y, x) => Math.Pow(y, x)); }
+        private void btRaiz_Click(object sender, EventArgs e) { foMINI1.Unaria(x => Math.Sqrt(x)); }
+        private void btExp_Click(object sender, EventArgs e) { foMINI1.Unaria(x => Math.Exp(x)); }
+        private void bt10x_Click(object sender, EventArgs e) { foMINI1.Unaria(x => Math.Pow(10.0, x)); }
+
+        // logaritmos
+        private void btLn_Click(object sender, EventArgs e) { foMINI1.Unaria(x => Math.Log(x)); }
+        private void btLog_Click(object sender, EventArgs e) { foMINI1.Unaria(x => Math.Log10(x)); }
+        // log na base y de x:  y Enter x Log_y(x)   ex.: 2 Enter 8 -> 3
+        private void btLogY_Click(object sender, EventArgs e) { foMINI1.Binaria((y, x) => Math.Log(x) / Math.Log(y)); }
+
+        // constantes
+        private void btPi_Click(object sender, EventArgs e) { foMINI1.Constante(Math.PI); }
+        private void btE_Click(object sender, EventArgs e) { foMINI1.Constante(Math.E); }
 
         #endregion
         #region Move Formulário

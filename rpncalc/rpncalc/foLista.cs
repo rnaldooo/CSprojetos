@@ -54,6 +54,7 @@ namespace MINIrpncalc
             InitializeComponent();
             foMINI1 = frm1;
             this.Location = new Point(frm1.Location.X + 100, frm1.Location.Y + 30);
+            lvLista.KeyDown += lvLista_KeyDown; // tecla Delete exclui a posição selecionada
         }
         #endregion
         
@@ -71,6 +72,39 @@ namespace MINIrpncalc
         {
             la0.Text = lvLista.SelectedItems[0].SubItems[1].Text;
             foMINI1.stPass1 = la0.Text;
+            foMINIrpncalc.CopiaParaAreaTransferencia(la0.Text);
+        }
+        /// <summary>
+        /// Delete (ou Backspace) exclui da pilha a posição selecionada.
+        /// </summary>
+        private void lvLista_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Control && e.KeyCode == Keys.C && lvLista.SelectedItems.Count > 0)
+            {
+                // Ctrl+C copia o valor selecionado
+                foMINIrpncalc.CopiaParaAreaTransferencia(lvLista.SelectedItems[0].SubItems[1].Text);
+                e.Handled = true;
+                return;
+            }
+            if (e.KeyCode != Keys.Delete && e.KeyCode != Keys.Back)
+                return;
+            if (lvLista.SelectedItems.Count == 0)
+                return;
+            int posicao;
+            if (!int.TryParse(lvLista.SelectedItems[0].Text, out posicao))
+                return;
+            int indice = lvLista.SelectedIndices[0];
+            foMINI1.RemovePosicao(posicao);
+            crialista();
+            // deixa selecionada a linha que ficou no lugar, para apagar várias seguidas
+            if (lvLista.Items.Count > 0)
+            {
+                if (indice >= lvLista.Items.Count)
+                    indice = lvLista.Items.Count - 1;
+                lvLista.Items[indice].Selected = true;
+                lvLista.Items[indice].Focused = true;
+            }
+            e.Handled = true;
         }
         #endregion
         /// <summary>
@@ -80,6 +114,8 @@ namespace MINIrpncalc
         public void crialista()
         {
             lvLista.Items.Clear();
+            if (dt2 == null) // ainda não há nenhum número na pilha
+                return;
             for (int i = 0; i < dt2.Rows.Count; i++)// Mostrar itens no ListView
             {
                 DataRow drow = dt2.Rows[i];

@@ -26,8 +26,71 @@ namespace MINIrpncalc
             foLi.stPass2 = this.stPass1;
             foFu = new foFuncoes(this);
             foFu.stPass2 = this.stPass1;
+            // sempre na frente das outras janelas do Windows (always on top)
+            this.TopMost = true;
+            foLi.TopMost = true;
+            foFu.TopMost = true;
+            foFu.Owner = this; // Funções fica sempre na frente da calculadora
+            cFu.foMINI1 = this;
             cLi.IniciaLinhas();
+            // clicar nos campos dos resultados copia o valor para a área de transferência
+            // (usa MouseUp, que a TextBox sempre dispara; o Click não estava chegando)
+            // os campos vinham desabilitados (Enabled=False no .resx) e campo desabilitado não recebe clique:
+            // habilita, mas continuam somente leitura e fora do Tab
+            tbL1.Enabled = true; tbL1.ReadOnly = true; tbL1.TabStop = false; tbL1.Cursor = Cursors.Hand;
+            tbL3.Enabled = true; tbL3.ReadOnly = true; tbL3.TabStop = false; tbL3.Cursor = Cursors.Hand;
+            tbL1.MouseUp += (s, e) => { if (e.Button == MouseButtons.Left) { CopiaParaAreaTransferencia(tbL1.Text); VoltaTeclado(); } };
+            tbL3.MouseUp += (s, e) => { if (e.Button == MouseButtons.Left) { CopiaParaAreaTransferencia(tbL3.Text); VoltaTeclado(); } };
         }
+
+        /// <summary>
+        /// Copia o texto para a área de transferência (Ctrl+V cola em outro programa).
+        /// </summary>
+        public static void CopiaParaAreaTransferencia(string texto)
+        {
+            if (string.IsNullOrEmpty(texto))
+                return; // SetText não aceita texto vazio
+            try
+            {
+                Clipboard.SetText(texto);
+            }
+            catch (ExternalException)
+            {
+                // área de transferência ocupada por outro programa: ignora
+            }
+        }
+
+        #region Ligação com o formulário Funções
+        private void VoltaTeclado()
+        {
+            this.Activate(); // devolve o teclado para a calculadora
+            tbL0.Focus();
+        }
+        public void Unaria(Func<double, double> f)
+        {
+            cFu.AplicaUnaria(cLi, f);
+            VoltaTeclado();
+        }
+        public void Binaria(Func<double, double, double> f)
+        {
+            cFu.AplicaBinaria(cLi, f);
+            VoltaTeclado();
+        }
+        public void Constante(double valor)
+        {
+            cFu.EmpurraValor(cLi, valor);
+            VoltaTeclado();
+        }
+        public void RemovePosicao(int posicao)
+        {
+            cFu.RemovePosicao(cLi, posicao);
+        }
+        public void TrocaSinal()
+        {
+            cFu.TrocaSinal(cLi);
+            VoltaTeclado();
+        }
+        #endregion
         #endregion
         #region Eventos do formulário MINIrpncalc
         private void tsSair_Click(object sender, EventArgs e)
@@ -58,6 +121,12 @@ namespace MINIrpncalc
             string stAux1 = "";
             cFu.foMINI1 = this;
             stAux1 = cFu.Analiza(cLi, sender, e);
+            if (stAux1 != "")
+            {
+                // tecla já tratada: evita o "ding" do Windows e que o caractere seja escrito na caixa
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+            }
             if (stAux1 == "limpa")
             {
                 tbL0.Text = string.Empty;
